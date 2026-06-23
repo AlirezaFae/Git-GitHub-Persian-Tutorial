@@ -1,0 +1,1199 @@
+\documentclass{article}
+\usepackage{type1cm} 
+\usepackage[fontsize = 14bp]{scrextend}
+\setcounter{secnumdepth}{2}
+
+\usepackage{comment}       
+\usepackage{setspace}      
+\usepackage[perpage]{footmisc}
+
+\usepackage[a4paper, margin=2cm]{geometry}
+
+\usepackage{mathtools}     
+\usepackage{amssymb}       
+
+\usepackage{fontawesome5}
+
+\usepackage{graphicx}      
+% ============================================
+\usepackage[dvipsnames]{xcolor}
+\definecolor{GitColor}{RGB}{245, 77, 39}
+% ============================================
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{breakable, skins}
+
+\newtcolorbox{war}[1][]{
+    breakable,
+    enhanced jigsaw,
+    colback=GitColor!5!white,
+    colframe=GitColor,
+    width=\linewidth,
+    boxrule=0.5pt,
+    title={\faExclamationTriangle \, \textbf{هشدار}\notblank{#1}{ (#1)}{}},
+    bottomrule at break=0pt,
+    toprule at break=0pt,
+}
+
+\newtcolorbox{note}[1][]{
+    breakable,
+    enhanced jigsaw,
+    colback=black!2!white,
+    colframe=black,
+    width=\linewidth,
+    boxrule=0.5pt,
+    title={\faLightbulb \, \textbf{نکته}\notblank{#1}{ (#1)}{}},
+    bottomrule at break=0pt,
+    toprule at break=0pt,
+}
+% ============================================
+\usepackage{float}        
+\floatplacement{figure}{H}
+
+\usepackage[pdfdisplaydoctitle=true,
+            colorlinks=true, 
+            linkcolor=blue, 
+            urlcolor=blue,
+            citecolor=blue, 
+            anchorcolor=blue]{hyperref}
+
+\usepackage{minted}
+\setminted{
+    frame=lines,
+    bgcolor=gray!10,
+    baselinestretch=1,
+    fontsize=\small,
+    fontfamily=tt,
+    breakanywhere=true,
+    breaklines=true,
+    tabsize=4
+}
+\setmintedinline{
+    bgcolor=gray!20,
+    fontfamily=tt
+}
+
+\usepackage{xepersian}
+\settextfont{Yas}
+\setdigitfont{Yas}
+\setlatintextfont{Times New Roman}
+
+\onehalfspacing        
+\allowdisplaybreaks
+\sloppy
+
+\title{آموزش گیت
+\textcolor{GitColor}{\faGit*}
+و گیت‌هاب
+\faGithub}
+\author{علیرضا فرهی قهی}
+\date{نیم‌سال دوم سال تحصیلی 405-1404}
+
+\begin{document}
+
+\pagenumbering{harfi}
+\begin{titlepage}
+    \centering
+    \maketitle
+    \rule{\linewidth}{2pt}
+    \hypersetup{linkcolor=black}
+    \tableofcontents
+\end{titlepage}
+
+\pagenumbering{arabic}
+\section{نصب گیت}
+در ویندوز، برای نصب گیت\LTRfootnote{Git}
+در ترمینال ویندوز
+(چه
+\lr{Command Prompt}
+و چه
+\lr{PowerShell})
+دستور زیر را وارد می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+winget install Git.Git
+    \end{minted}
+\end{latin}
+
+و در لینوکس، دستورات زیر را وارد می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+sudo apt update
+sudo apt install git
+    \end{minted}
+\end{latin}
+
+\section{پیکربندی گیت}
+برای پیکربندی\LTRfootnote{Configure}
+\textbf{سراسری}
+گیت، از دستورات زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git config --global user.name "<your name>"
+git config --global user.email "<your email>"
+    \end{minted}
+\end{latin}
+
+باید توجه داشته باشیم که دستور
+\lr{\mintinline{text}|git config|}
+به‌صورت پیش‌فرض محلی\LTRfootnote{Local}
+است و تنها در صورتی که پوشه مدنظر یک مخزن گیت باشد، این دستور به‌درستی کار می‌کند. 
+همچنین می‌توانیم پس از پیکربندی سراسری، برای مخزن‌های دلخواه، پیکربندی خاصی را به‌صورت محلی به کمک دستور
+\lr{\mintinline{text}|git config|}
+اعمال کنیم.
+
+توجه داشته باشید که ایمیل شما باید با ایمیل حساب گیت‌هاب\LTRfootnote{GitHub}
+شما یکسان باشد
+(تا گیت‌هاب بتواند تغییرات را به حساب شما متصل کند)،
+اما نام شما می‌تواند نام دلخواه باشد و لزومی ندارد دقیقاً مشابه نام کاربری گیت‌هاب شما باشد.
+
+به کمک دستور زیر، می‌توانیم پیکربندی‌های موجود و همچنین مسیر فایلی که هر پیکربندی در آن ذخیره شده است را مشاهده کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git config --list --show-origin
+    \end{minted}
+\end{latin}
+
+\section[راه‌اندازی اولیه]{راه‌اندازی اولیه\LTRfootnote{Initialize}}
+برای تبدیل یک پوشه معمولی به یک مخزن گیت، در مسیر آن پوشه دستور زیر را وارد می‌کنیم. با اجرای این دستور، یک
+پوشه\LTRfootnote{Directory}
+پنهان به نام
+\lr{\texttt{.git}}
+در آن مسیر ساخته می‌شود. این پوشه، قلب تپنده مخزن شماست و گیت تمام تاریخچه و تنظیمات را در آن ذخیره می‌کند.
+
+\begin{latin}
+    \begin{minted}{console}
+git init
+    \end{minted}
+\end{latin}
+
+پس از اجرای این دستور، پوشه شما به یک مخزن گیت تبدیل می‌شود. البته توجه داشته باشید که گیت هیچ فایلی را به‌طور خودکار ردگیری\LTRfootnote{Track}
+نمی‌کند و برای این کار باید صراحتاً فایل‌ها را به گیت معرفی کنیم.
+
+\section{حذف مخزن گیت}
+از آنجایی که مخزن گیت تنها یک پوشه پنهان است، برای لغو کردن گیت در یک پوشه
+(و تبدیل مجدد آن به یک پوشه معمولی)
+دستور خاصی در خود گیت وجود ندارد و باید پوشه
+\lr{\texttt{.git}}
+را به کمک دستورات سیستم‌عامل پاک کنیم. برای حذف این پوشه پنهان از طریق ترمینال، بسته به محیطی که استفاده می‌کنید، از دستورات زیر کمک بگیرید:
+\begin{itemize}
+    \item \textbf{در محیط ویندوز:}
+    \begin{itemize}
+        \item در \lr{Command Prompt}:
+        \begin{latin}
+            \begin{minted}{console}
+rmdir /s /q .git
+            \end{minted}
+        \end{latin}
+
+        \item در \lr{PowerShell}:
+        \begin{latin}
+            \begin{minted}{console}
+Remove-Item -Force -Recurse -Path .git
+            \end{minted}
+        \end{latin}
+    \end{itemize}
+
+    \item \textbf{در محیط لینوکس، مک و \lr{Git Bash}:}
+    \begin{latin}
+        \begin{minted}{console}
+rm -rf .git
+        \end{minted}
+    \end{latin}
+\end{itemize}
+
+\section{انواع فایل از نظر گیت}
+فایل‌ها در یک مخزن گیت در دو حالت کلی قرار دارند:
+\begin{enumerate}
+    \item \lr{\textbf{Untracked}} (ردگیری نشده):
+    فایل‌های جدیدی که در پوشه ساخته شده‌اند، اما گیت هنوز آن‌ها را نمی‌شناسد و تغییراتشان را دنبال نمی‌کند.
+    
+    \item \lr{\textbf{Tracked}} (ردگیری شده):
+    فایل‌هایی که قبلاً به گیت معرفی شده‌اند. این فایل‌ها خود به سه دسته تقسیم می‌شوند:
+    \begin{itemize}
+        \item \lr{\textbf{Unmodified}} (بدون تغییر):
+        فایل‌هایی که نسبت به آخرین باری که ثبت\LTRfootnote{Commit}
+        شده‌اند، هیچ تغییری نکرده‌اند.
+    
+        \item \lr{\textbf{Modified}} (تغییر یافته):
+        فایل‌هایی که قبلاً در گیت ذخیره شده‌اند، اما شما کدهای آن‌ها را ویرایش کرده‌اید و هنوز این تغییرات جدید را برای ثبت نهایی آماده نکرده‌اید.
+    
+        \item \lr{\textbf{Staged}} (آماده ثبت):
+        فایل‌های جدید یا ویرایش‌شده‌ای که آن‌ها را به اصطلاح روی سکو قرار داده‌ایم و آماده هستند تا در مرحله بعدی، تغییراتشان در تاریخچه گیت ثبت شود.
+    \end{itemize}
+\end{enumerate}
+
+\section{دستورهای اولیه}
+\subsection{\lr{Status} (مشاهده وضعیت)}
+برای مشاهده فایل‌های
+\lr{Modified}،
+\lr{Staged}
+و
+\lr{Untracked}
+در مخزن،
+از دستور زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git status
+    \end{minted}
+\end{latin}
+
+\subsection{\lr{List Files} (فهرست فایل‌های ردگیری شده)}
+برای مشاهده فایل‌های
+\lr{Tracked}
+در مخزن،
+از دستور زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git ls-files
+    \end{minted}
+\end{latin}
+
+\begin{note}[کاربرد برای فایل‌های \lr{Unmodified}]
+    فایل‌هایی که در وضعیت
+    \lr{Unmodified}
+    هستند، در خروجی
+    \lr{\mintinline{text}|git status|}
+    نمایش داده نمی‌شوند. برای دیدن فایل‌هایی که در وضعیت
+    \lr{Unmodified}
+    هستند، باید لیست تمام فایل‌های
+    \lr{Tracked}
+    توسط گیت را
+    (به کمک دستور
+    \lr{\mintinline{text}|git ls-files|})
+    بگیریم و آن‌هایی که در وضعیت‌های دیگر
+    (\lr{Modified}
+    یا
+    \lr{Staged}
+    که به کمک دستور
+    \lr{\mintinline{text}|git status|}
+    می‌توان آن‌ها را یافت)
+    قرار دارند را فیلتر کنیم.
+\end{note}
+
+\subsection{Stage (آماده‌سازی)}
+برای انتقال یک فایل به حالت
+\lr{Staged}،
+از دستور زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git add <path to the file>
+    \end{minted}
+\end{latin}
+
+\begin{war}
+    اگر نام فایل یا پوشه شما دارای فاصله\footnotemark
+    یا کاراکترهای خاص
+    (مثل
+    \lr{\&})
+    است، باید کل نام فایل را داخل علامت نقل‌قول قرار دهید تا ترمینال دچار خطا نشود. به عنوان مثال:
+    \begin{latin}
+        \begin{minted}{console}
+git add "Learn Git & GitHub.tex"
+        \end{minted}
+    \end{latin}
+\end{war}
+\addtocounter{footnote}{0}
+\LTRfootnotetext{Space}
+
+\begin{note}
+    برای اینکه وضعیت تمام فایل‌های تغییر یافته و جدیدِ درون پوشه را به صورت یکجا به حالت
+    \lr{Staged}
+    تغییر دهیم، از پرچم
+    \lr{\mintinline{text}|-A|}
+    استفاده می‌کنیم:
+    \begin{latin}
+        \begin{minted}{console}
+git add -A
+        \end{minted}
+    \end{latin}
+\end{note}
+
+\subsection{\lr{Untrack} (خارج کردن فایل از حالت ردگیری شده)}
+برای خارج کردن فایل‌ها از حالت
+\lr{Tracked}،
+از این دستور استفاده می‌شود:
+\begin{latin}
+    \begin{minted}{console}
+git rm --cached <path to files>
+    \end{minted}
+\end{latin}
+
+\subsection{\lr{Unstage} (خارج کردن فایل از حالت سکو)}
+برای خارج کردن فایل‌ها از حالت
+\lr{Staged}
+و برگرداندن آن‌ها به حالت قبلی
+(\lr{Untracked}
+یا
+\lr{Modified})،
+از دستور زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git restore --staged <path to file>
+    \end{minted}
+\end{latin}
+
+\begin{war}
+    دستور
+    \lr{\mintinline{text}|git restore|}
+    تنها در صورتی کار می‌کند که مخزن شما حداقل
+    \textbf{یک ثبت}
+    داشته باشد تا بتواند به آن برگردد. اگر در یک مخزن کاملا جدید هستید که هنوز هیچ ثبتی در آن نشده است، این دستور با خطای
+    \begin{latin}
+        \begin{minted}{console}
+fatal: could not resolve 'HEAD'
+        \end{minted}
+    \end{latin}
+    مواجه می‌شود و باید از دستور
+    \lr{\mintinline{text}|git rm --cached|}
+    استفاده کنید.
+\end{war}
+
+\subsection{\lr{Commit} (ثبت تغییرات)}
+مهم‌ترین بخش کار با گیت، ثبت نهایی تغییرات است.
+\lr{Commit}
+مانند گرفتن یک عکس یادگاری از وضعیت فعلی پروژه است. گیت تنها تغییرات فایل‌هایی را در
+\lr{Commit}
+ذخیره می‌کند که در حالت
+\lr{Staged}
+قرار داشته باشند.
+
+برای ثبت تغییرات به همراه یک پیام کوتاه، از دستور زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git commit -m "<Commit message>"
+    \end{minted}
+\end{latin}
+
+\begin{war}
+    اگر در دستور خود پرچم
+    \lr{\mintinline{text}|-m|}
+    را فراموش کنید و فقط
+    \lr{\mintinline{text}|git commit|}
+    را وارد کنید، گیت شما را وارد ویرایشگر متنی\footnotemark
+    ترمینال
+    (معمولاً
+    \lr{Vim})
+    می‌کند که کار با آن ممکن است کمی گیج‌کننده باشد. در صورت ورود اشتباه به این محیط، دکمه
+    \lr{Esc}
+    را بزنید، عبارت
+    \lr{\mintinline{text}|:q!|}
+    را تایپ کرده و
+    \lr{Enter}
+    بزنید تا خارج شوید.
+\end{war}
+\addtocounter{footnote}{0}
+\LTRfootnotetext{Editor}
+
+\begin{note}[اضافه کردن توضیحات بیشتر به ثبت]
+    اگر تغییرات شما زیاد است و نیاز دارید علاوه بر عنوان، توضیحات مفصل‌تری هم درباره کارهایی که انجام داده‌اید بنویسید، می‌توانید از دو پرچم
+    \lr{\mintinline{text}|-m|}
+    به شکل زیر استفاده کنید
+    (پرچم اوّل برای عنوان ثبت و پرچم دوم برای توضیحات اضافه در نظر گرفته می‌شود):
+    \begin{latin}
+        \begin{minted}{console}
+git commit -m "<Title>" -m "<Detailed description>"
+        \end{minted}
+    \end{latin}
+\end{note}
+
+\begin{note}[میان‌بر: \lr{Commit} و \lr{Add} به‌طور همزمان]
+    اگر فایل‌های شما از قبل توسط گیت
+    \lr{Tracked}
+    شده‌اند و فقط کدهای آن‌ها را ویرایش کرده‌اید، می‌توانید برای سرعت بیشتر مرحله
+    \lr{\mintinline{text}|git add|}
+    را دور بزنید و فایل‌ها را با پرچم
+    \lr{\mintinline{text}|-am|}
+    (یا
+    \lr{\mintinline{text}|-a -m|})
+    ثبت کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git commit -am "<Commit message>"
+        \end{minted}
+    \end{latin}
+    توجه کنید که این میان‌بر روی فایل‌های
+    \lr{Untracked}
+    کار نمی‌کند.
+\end{note}
+
+\subsection{\lr{Log} (مشاهده تاریخچه)}
+برای دیدن اطلاعات مربوط به ثبت‌های قبلی می‌توانید از دستور زیر استفاده کنید:
+\begin{latin}
+    \begin{minted}{console}
+git log
+    \end{minted}
+\end{latin}
+
+هر ثبت شامل اطلاعات زیر است:
+\begin{itemize}
+    \item شناسه‌ی ثبت\LTRfootnote{Commit Hash}
+    \item نویسنده\LTRfootnote{Author}
+    \item برچسب زمانی\LTRfootnote{Timestamp}
+    \item پیام ثبت\LTRfootnote{Commit Message}
+\end{itemize}
+
+\begin{note}
+    می‌توان با استفاده از پرچم‌ها، ثبت‌های قبلی را در فرمت‌های مختلفی مشاهده کرد. برای مثال، دستور ترکیبی زیر تاریخچه ثبت‌ها را به شکل یک گراف نمایش می‌دهد:
+    \begin{latin}
+        \begin{minted}{console}
+git log --all --decorate --oneline --graph
+        \end{minted}
+    \end{latin}
+    این دستور به‌ویژه زمانی که در پروژه خود چندین شاخه\footnotemark
+    مختلف داشته باشید، برای درک مسیر توسعه پروژه راه‌گشا خواهد بود.
+\end{note}
+\addtocounter{footnote}{0}
+\LTRfootnotetext{Branch}
+
+\subsection{\lr{Amend}
+(ویرایش آخرین ثبت)}
+هنگامی که فراموش کردید فایلی را در ثبت اضافه کنید یا خواستید توضیحات مربوط به آخرین ثبت را تغییر دهید، می‌توانید از این قابلیت استفاده کنید.
+با انجام این کار، گیت در واقع ثبت قبلی را پاک کرده و یک ثبت جدید می‌سازد؛ بنابراین شناسه\LTRfootnote{Hash}
+ثبت مورد نظر تغییر خواهد کرد.
+
+\subsubsection{کاربرد اوّل: تغییر پیام آخرین ثبت}
+\begin{itemize}
+    \item \textbf{روش اوّل:}
+    با وارد کردن دستور زیر، یک ویرایشگر متنی در ترمینال باز می‌شود که می‌توانید توضیحات ثبت قبلی را در آن تغییر دهید
+    و سپس فایل را ذخیره کنید تا ثبت اصلاح شود:
+    \begin{latin}
+        \begin{minted}{console}
+git commit --amend
+        \end{minted}
+    \end{latin}
+
+    \item \textbf{روش دوم:}
+    اگر نمی‌خواهید درگیر ویرایشگرهای متنی شوید، می‌توانید مستقیماً پیام جدید را با پرچم
+    \lr{\mintinline{text}|-m|}
+    وارد کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git commit --amend -m "<New commit message>"
+        \end{minted}
+    \end{latin}
+\end{itemize}
+
+\subsubsection{کاربرد دوم: اضافه کردن فایل‌های فراموش‌شده}
+اگر فایلی را از قلم انداخته‌اید، ابتدا باید فایل‌های خود را با دستور
+\lr{\mintinline{text}|git add|}
+در وضعیت
+\lr{staged}
+قرار دهید. سپس یکی از دستورات زیر را وارد کنید:
+\begin{itemize}
+    \item \textbf{حالت اوّل (تغییر فایل + تغییر پیام):}
+    اگر علاوه بر اضافه کردن فایل، می‌خواهید پیام ثبت را هم تغییر دهید، کافی است دستور
+    \lr{\mintinline{text}|git commit --amend|}
+    را بزنید تا ویرایشگر باز شود.
+
+    \item \textbf{حالت دوم (فقط اضافه کردن فایل بدون تغییر پیام):}
+    اگر می‌خواهید پیام ثبت قبلی همان‌طور که بود دست‌نخورده باقی بماند و فقط فایل جا مانده به آن سنجاق شود، از پرچم
+    \lr{\mintinline{text}|--no-edit|}
+    استفاده کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git add <forgotten_file>
+git commit --amend --no-edit
+        \end{minted}
+    \end{latin}
+\end{itemize}
+
+\begin{war}
+    از آنجایی که با این کار شناسه‌ی ثبت تغییر می‌کند،
+    \textbf{هرگز}
+    چنین کاری را با ثبت‌هایی که قبلاً به گیت‌هاب ارسال\footnotemark
+    شده‌اند، انجام ندهید. زیرا باعث به هم ریختن تاریخچه پروژه برای سایر هم‌تیمی‌ها می‌شود.
+\end{war}
+\addtocounter{footnote}{0}
+\LTRfootnotetext{Push}
+
+\subsection{\lr{Diff} (مشاهده تغییرات)}
+برای دیدن تغییرات فایل‌های ثبت شده نسبت به آخرین ثبت، می‌توانید از این دستور استفاده کنید:
+\begin{latin}
+    \begin{minted}{console}
+git diff
+    \end{minted}
+\end{latin}
+
+برای مشاهده تغییرات دو ثبت دلخواه نسبت به هم، کافی است که شناسه یا آدرس
+\lr{HEAD-based}
+ثبت‌های مورد نظر را به ترتیب وارد کنید:
+\begin{latin}
+    \begin{minted}{console}
+git diff <src commit> <dst commit>
+    \end{minted}
+\end{latin}
+
+\subsection{\lr{Checkout} (جابه‌جایی بین شاخه‌ها و ثبت‌ها)}
+این دستور یکی از پرکاربردترین دستورات گیت است که برای جابه‌جایی بین شاخه‌ها
+و همچنین بازگردانی وضعیت فایل‌ها به ثبت‌های گذشته استفاده می‌شود. این دستور به گیت می‌گوید که اشاره‌گر
+\lr{HEAD}
+را به نقطه دیگری منتقل کند.
+
+\subsubsection{کاربرد اوّل: جابه‌جایی بین شاخه‌ها}
+برای رفتن از یک شاخه به شاخه دیگر، نام آن شاخه را مقابل دستور می‌نویسیم:
+\begin{latin}
+    \begin{minted}{console}
+git checkout <branch_name>
+    \end{minted}
+\end{latin}
+
+\subsubsection{کاربرد دوم: مشاهده ثبت‌های قدیمی}
+اگر نیاز دارید به ثبت‌های قبلی برگردید، دستور زیر را وارد کنید. در این دستور لازم است که شناسه یا آدرس
+\lr{HEAD-based}
+ثبت مورد نظر را وارد کنید:
+\begin{latin}
+    \begin{minted}{console}
+git checkout <commit>
+    \end{minted}
+\end{latin}
+
+\begin{note}[بازگشت سریع]
+    برای برگرداندن
+    \lr{HEAD}
+    به ثبت قبلی، می‌توانید از دستور زیر نیز استفاده کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git checkout -
+        \end{minted}
+    \end{latin}
+    این دستور شما را به آخرین شاخه یا ثبتی که پیش از این در آن قرار داشتید، برمی‌گرداند.
+\end{note}
+
+\subsubsection{کاربرد سوم: بازگشت به آخرین ثبت}
+زمانی که با وارد کردن شناسه یک ثبت به گذشته سفر می‌کنید، گیت شما را در وضعیت موقتی به نام \\
+\lr{Detached HEAD}
+قرار می‌دهد. برای خروج از این حالت و بازگشت مجدد به آخرین ثبت در شاخه اصلی، نیازی به وارد کردن شناسه نیست و تنها کافی است نام شاخه اصلی خود
+(معمولاً
+\lr{master}
+یا
+\lr{main})
+را صدا بزنید:
+\begin{latin}
+    \begin{minted}{console}
+git checkout master
+    \end{minted}
+\end{latin}
+
+\begin{note}
+    می‌توان به جای این دستور، از
+    \lr{\mintinline{text}|git switch master|}
+    استفاده کرد.
+\end{note}
+
+\subsection{\lr{Reset} (لغو و پاک کردن ثبت‌ها)}
+این دستور برای بازگرداندن پروژه به یک ثبت در گذشته و پاک کردن تاریخچه بعد از آن استفاده می‌شود. برخلاف
+\lr{Checkout}
+که تنها برای مشاهده گذشته است،
+\lr{Reset}
+تاریخچه را تغییر داده و ثبت‌ها را لغو می‌کند.
+
+این دستور دارای سه حالت اصلی است که مشخص می‌کنند چه اتفاقی برای فایل‌های ویرایش‌شده می‌افتد:
+\begin{enumerate}
+    \item \textbf{حالت \lr{Soft} (ملایم):}
+    در این حالت، ثبت‌های شما لغو می‌شوند اما تمام تغییراتی که در فایل‌ها داده بودید، به‌صورت دست‌نخورده در حالت
+    \lr{Staged}
+    باقی می‌مانند:
+    \begin{latin}
+        \begin{minted}{console}
+git reset --soft <commit_hash>
+        \end{minted}
+    \end{latin}
+
+    \item \textbf{حالت \lr{Mixed} (متوسط / پیش‌فرض):}
+    اگر هیچ پرچمی وارد نکنید، گیت از این حالت استفاده می‌کند. در این حالت ثبت‌ها لغو شده و فایل‌ها از حالت
+    \lr{Staged}
+    خارج می‌شوند، اما کدهای شما روی سیستم پاک نمی‌شوند و می‌توانید دوباره آن‌ها را ویرایش کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git reset <commit_hash>
+        \end{minted}
+    \end{latin}
+
+    \item \textbf{حالت \lr{Hard} (خشن و خطرناک):}
+    این حالت ثبت را لغو کرده و
+    \textbf{تمامی تغییرات و کدهای شما}
+    را برای
+    \textbf{همیشه}
+    از روی سیستم پاک می‌کند تا فایل‌ها مشابه وضعیت آن ثبت قدیمی شوند. هنگام استفاده از این دستور بسیار محتاط باشید:
+    \begin{latin}
+        \begin{minted}{console}
+git reset --hard <commit_hash>
+        \end{minted}
+    \end{latin}
+\end{enumerate}
+
+\begin{note}
+    اگر می‌خواهید فقط یک ثبت به عقب برگردید و نیازی به پیدا کردن شناسه‌ی ثبت قبلی نداشته باشید، می‌توانید از عبارت
+    \lr{\mintinline{text}|HEAD~1|}
+    استفاده کنید
+    (عدد 1 نشان‌دهنده تعداد ثبت‌هایی است که می‌خواهید به عقب برگردید).
+    مثال:
+    \begin{latin}
+        \begin{minted}{console}
+git reset --hard HEAD~1
+        \end{minted}
+    \end{latin}
+\end{note}
+
+\begin{war}
+    مشابه دستور
+    \lr{Amend}،
+    هرگز نباید ثبت‌هایی که قبلاً به سرور
+    (مانند گیت‌هاب)
+    ارسال شده‌اند را
+    \lr{Reset}
+    کنید، زیرا باعث نابودی تاریخچه و ایجاد تداخل برای سایر اعضای تیم می‌شود.
+\end{war}
+
+\subsection{\lr{Branching \& Merging} (مدیریت شاخه‌ها)}
+شاخه‌ها در گیت به شما اجازه می‌دهند که یک مسیر توسعه موازی و ایزوله بسازید.
+با این کار می‌توانید بدون نگرانی از خراب شدن کدهای اصلی پروژه، روی ویژگی‌های جدید کار کنید یا کدهای آزمایشی بنویسید.
+
+\subsubsection{گام اوّل: مشاهده، ساخت و حذف شاخه‌ها}
+\begin{itemize}
+    \item \textbf{مشاهده شاخه‌ها:}
+    برای دیدن لیست تمام شاخه‌های موجود از دستور زیر استفاده کنید. شاخه‌ای که در حال حاضر درون آن هستید با رنگ سبز و علامت ستاره مشخص می‌شود:
+    \begin{latin}
+        \begin{minted}{console}
+git branch
+        \end{minted}
+    \end{latin}
+
+    \item \textbf{ساخت شاخه جدید:}
+    برای ایجاد یک شاخه جدید از وضعیت فعلی کدها، نام دلخواه خود را مقابل دستور بنویسید
+    (توجه کنید که این دستور فقط شاخه را می‌سازد و شما را وارد آن نمی‌کند):
+    \begin{latin}
+        \begin{minted}{console}
+git branch <branch_name>
+        \end{minted}
+    \end{latin}
+
+    \begin{note}[میان‌بر ساخت شاخه]
+        برای ایجاد یک شاخه جدید و ورود همزمان به آن، از پرچم
+        \lr{\mintinline{text}|-b|}
+        استفاده می‌شود:
+        \begin{latin}
+            \begin{minted}{console}
+git checkout -b <new_branch_name>
+            \end{minted}
+        \end{latin}
+    \end{note}
+
+    \item \textbf{حذف شاخه:}
+    زمانی که کارتان با یک شاخه فرعی تمام شد و آن را با موفقیت ادغام کردید، برای تمیز ماندن محیط کار می‌توانید آن را حذف کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git branch -d <branch_name>
+        \end{minted}
+    \end{latin}
+\end{itemize}
+
+\subsubsection{گام دوم: ادغام شاخه‌ها}
+وقتی کار کدنویسی در یک شاخه فرعی تمام شد و از صحت اجرای آن‌ها مطمئن شدید، باید آن تغییرات را به تنه اصلی پروژه اضافه کنید. به این فرآیند «ادغام\LTRfootnote{Merge}»
+می‌گویند.
+
+برای ادغام کردن دو شاخه، ابتدا باید وارد شاخه‌ای شوید که می‌خواهید کدها را دریافت کند
+(یعنی شاخه مقصد که معمولاً
+\lr{master}
+یا
+\lr{main}
+است).
+پس ابتدا با دستور زیر به شاخه اصلی برمی‌گردیم:
+\begin{latin}
+    \begin{minted}{console}
+git switch master
+    \end{minted}
+\end{latin}
+سپس نام شاخه‌ای که تغییرات جدید را در خود دارد صدا می‌زنیم تا محتویاتش با شاخه فعلی ترکیب شود:
+\begin{latin}
+    \begin{minted}{console}
+git merge <branch_name>
+    \end{minted}
+\end{latin}
+پس از اجرای این دستور، گیت تلاش می‌کند تغییرات را به صورت خودکار ترکیب کند. اگر دو نفر همزمان روی یک خط از یک فایل تغییراتی ایجاد کرده باشند، گیت متوقف شده و به شما هشدار تداخل\LTRfootnote{Conflict}
+می‌دهد تا خودتان به صورت دستی تصمیم بگیرید کدام کد نهایی شود.
+
+\subsection{\lr{Revert} (لغو ایمن تغییرات)}
+برخلاف دستور
+\lr{Reset}
+که تاریخچه ثبت‌ها را پاک می‌کند و استفاده از آن برای کارهایی که روی سرور قرار گرفته‌اند خطرناک است،
+دستور
+\lr{Revert}
+یک روش ایمن برای لغو تغییرات است. 
+
+این دستور ثبت قبلی را پاک نمی‌کند، بلکه یک
+\textbf{ثبت جدید}
+می‌سازد که دقیقاً تغییرات ثبت مورد نظر شما را خنثی می‌کند.
+بنابراین تاریخچه پروژه دست‌نخورده باقی می‌ماند و هم‌تیمی‌های شما دچار مشکل نمی‌شوند.
+
+برای خنثی کردن یک ثبت خاص، شناسه‌ی آن را به دستور زیر بدهید:
+\begin{latin}
+    \begin{minted}{console}
+git revert <commit_hash>
+    \end{minted}
+\end{latin}
+
+پس از اجرای این دستور، یک ویرایشگر متنی باز می‌شود تا پیام ثبتِ جدید
+(که عمل لغو را انجام داده)
+را تایید یا ویرایش کنید.
+
+\subsection{\lr{Stash} (ذخیره موقت تغییرات)}
+گاهی در حال انجام تغییرات روی یک فایل هستید که مجبور می‌شوید به شاخه دیگری بروید
+(مثلاً برای رفع یک خطای فوری).
+از آنجایی که کدهایتان هنوز ناقص است، نمی‌خواهید آن‌ها را ثبت کنید. در این شرایط از قابلیت
+\lr{Stash}
+استفاده می‌کنیم.
+این دستور کدهای تغییریافته شما را در یک فضای موقت ذخیره می‌کند تا محیط کارتان کاملاً تمیز شود.
+
+\subsubsection{گام اوّل: ذخیره تغییرات در حافظه موقت}
+\begin{latin}
+    \begin{minted}{console}
+git stash
+    \end{minted}
+\end{latin}
+
+\begin{note}[مشاهده لیست تغییرات ذخیره‌شده]
+    اگر چندین بار از این قابلیت استفاده کرده‌اید، برای دیدن لیست آن‌ها دستور زیر را وارد کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git stash list
+        \end{minted}
+    \end{latin} 
+\end{note}
+
+\subsubsection{گام دوم: بازگرداندن تغییرات و ادامه کار}
+پس از اینکه کارتان در شاخه دیگر تمام شد و به شاخه اصلی خود برگشتید، با دستور زیر کدهای نیمه کاره خود را بازگردانید
+(این دستور تغییرات را روی فایل‌ها اعمال کرده و سپس آن را از حافظه موقت پاک می‌کند):
+\begin{latin}
+    \begin{minted}{console}
+git stash pop
+    \end{minted}
+\end{latin}
+
+\begin{note}
+    دستور
+    \lr{\mintinline{text}|pop|}
+    تغییرات را برگردانده و از حافظه موقت پاک می‌کند. اگر می‌خواهید تغییرات برگردند اما همچنان در حافظه
+    \lr{Stash}
+    باقی بمانند، به جای
+    \lr{\mintinline{text}|pop|}
+    از دستور
+    \lr{\mintinline{text}|apply|}
+    استفاده کنید:
+    \begin{latin}
+        \begin{minted}{console}
+git stash apply
+        \end{minted}
+    \end{latin}
+\end{note}
+
+\begin{note}[بازیابی یک \lr{Stash} خاص از میان چندین مورد]
+    زمانی که چندین بار کدهای خود را
+    \lr{Stash}
+    می‌کنید، گیت آن‌ها را شماره‌گذاری می‌کند. ابتدا با دستور
+    \lr{\mintinline{text}|git stash list|}
+    شماره\footnotemark
+    مورد نظر را پیدا کنید
+    (مثلاً
+    \lr{\mintinline{text}|stash@{1}|}).
+    سپس با اضافه کردن آن شماره به انتهای دستور
+    \lr{\mintinline{text}|pop|}،
+    همان را بازگردانید:
+    \begin{latin}
+        \begin{minted}{console}
+git stash pop stash@{1}
+        \end{minted}
+    \end{latin}
+\end{note}
+\LTRfootnotetext{Index}
+
+\section{ارتباط با مخازن راه دور}
+
+\subsection{ایجاد حساب در گیت‌هاب}
+اگر حساب گیت‌هاب ندارید، می توانید با مراجعه به
+\href{https://github.com/}{github.com}
+یک حساب بسازید.
+
+\subsection{پیکربندی کلید
+\lr{SSH}
+(اتصال امن و بدون رمز به گیت‌هاب)}
+برای اتصال سیستم خود به گیت‌هاب بدون نیاز به وارد کردن مداوم نام کاربری و رمز عبور، بهترین و استانداردترین روش استفاده از کلیدهای رمزنگاری‌شده
+\lr{SSH}
+است. این فرایند شامل ساخت یک جفت کلید
+(عمومی و خصوصی)
+روی کامپیوتر شما و قرار دادن کلید عمومی در سایت گیت‌هاب است.
+
+\subsubsection{گام اوّل: ساخت کلید \lr{SSH}}
+ترمینال خود
+(در ویندوز
+\lr{Git Bash})
+را باز کرده و دستور زیر را وارد کنید.
+(دقت کنید که به جای ایمیل فرضی، ایمیلی که با آن در گیت‌هاب ثبت‌نام کرده‌اید را درون علامت نقل‌قول بنویسید):
+\begin{latin}
+    \begin{minted}{console}
+ssh-keygen -t ed25519 -C "your_email@example.com"
+    \end{minted}
+\end{latin}
+
+پس از وارد کردن این دستور، سیستم از شما مسیر ذخیره‌سازی و رمز عبور اضافه\LTRfootnote{Passphrase}
+می‌خواهد. برای راحتی کار و تنظیمات پیش‌فرض، فقط سه بار کلید
+\lr{Enter}
+را فشار دهید تا کلیدها ساخته شوند.
+
+\subsubsection{گام دوم: کپی کردن کلید عمومی}
+حالا باید محتویات کلید عمومی\LTRfootnote{Public Key}
+ساخته شده را کپی کنید. برای خواندن این فایل، اگر از
+\lr{Git Bash}
+(یا سیستم‌عامل‌های لینوکس و مک)
+استفاده می‌کنید، دستور زیر را وارد کنید:
+\begin{latin}
+    \begin{minted}{console}
+cat ~/.ssh/id_ed25519.pub
+    \end{minted}
+\end{latin}
+
+و اگر از
+\lr{Command Prompt}
+در سیستم‌عامل ویندوز استفاده می‌کنید، دستور
+\lr{\mintinline{text}|cat|}
+کار نخواهد کرد و باید از معادل آن استفاده کنید:
+\begin{latin}
+    \begin{minted}{console}
+type "%USERPROFILE%\.ssh\id_ed25519.pub"
+    \end{minted}
+\end{latin}
+
+پس از اجرای دستور، تمام متن چاپ شده در صفحه
+(که معمولاً با عبارت
+\lr{ssh-ed25519}
+شروع می‌شود)
+را کپی کنید.
+
+\subsubsection{گام سوم: ثبت کلید در سایت گیت‌هاب}
+\begin{enumerate}
+    \item وارد سایت گیت‌هاب شوید و روی عکس پروفایل خود کلیک کنید و به بخش
+    \lr{Settings}
+    بروید.
+    \item از منوی سمت چپ، گزینه
+    \lr{SSH and GPG keys}
+    را انتخاب کنید.
+    \item روی دکمه سبز رنگ
+    \lr{New SSH key}
+    کلیک کنید.
+    \item در بخش
+    \lr{Title}
+    یک عنوان دلخواه
+    (مثلاً
+    \lr{Asus Laptop})
+    بنویسید.
+    \item متنی که در مرحله قبل کپی کرده بودید را در کادر
+    \lr{Key}
+    \lr{Paste}
+    کنید و در نهایت دکمه
+    \lr{Add SSH key}
+    را بزنید.
+\end{enumerate}
+
+\subsubsection{گام چهارم: تست اتصال}
+برای اطمینان از اینکه اتصال لپ‌تاپ شما با سرورهای گیت‌هاب با موفقیت برقرار شده است، دستور زیر را در ترمینال وارد کنید:
+\begin{latin}
+    \begin{minted}{console}
+ssh -T git@github.com
+    \end{minted}
+\end{latin}
+اگر در این مرحله سوالی پرسیده شد، کلمه
+\lr{yes}
+را تایپ کرده و
+\lr{Enter}
+بزنید.
+اگر پیام موفقیتی شامل نام کاربری خود دریافت کردید، یعنی اتصال برقرار شده است.
+
+\subsection{اتصال پروژه محلی فعلی به گیت‌هاب}
+گاهی اوقات شما از قبل پروژه‌ای را روی سیستم خود ساخته‌اید و حالا می‌خواهید آن را به یک مخزن جدید در گیت‌هاب متصل کنید. در ادبیات گیت، به مخزنِ روی سرور،
+\lr{Remote}
+و به آدرس پیش‌فرض آن،
+\lr{Origin}
+می‌گویند.
+
+برای اتصال پروژه محلی به گیت‌هاب از دستور زیر استفاده می‌کنیم:
+\begin{latin}
+    \begin{minted}{console}
+git remote add origin <Repository_SSH_URL>
+    \end{minted}
+\end{latin}
+
+برای بررسی اینکه پروژه شما به چه آدرسی و با چه پروتکلی متصل است، می‌توانید از پرچم
+\lr{\mintinline{text}|-v|}
+استفاده کنید:
+\begin{latin}
+    \begin{minted}{console}
+git remote -v
+    \end{minted}
+\end{latin}
+
+\subsection{ارسال تغییرات به سرور}
+پس از ثبت تغییرات، این تغییرات تنها روی کامپیوتر شما وجود دارند. برای ارسال و آپلود آن‌ها روی سرور گیت‌هاب، از دستور
+\lr{\mintinline{text}|git push|}
+استفاده می‌کنیم.
+
+برای
+\textbf{اوّلین بار}
+که می‌خواهید یک شاخه
+(مانند
+\lr{master}
+یا
+\lr{main})
+را به سرور ارسال کنید، باید بین شاخه محلی و شاخه روی سرور یک پیوند ایجاد کنید. این کار با پرچم
+\lr{\mintinline{text}|-u|}
+انجام می‌شود:
+\begin{latin}
+    \begin{minted}{console}
+git push -u origin master
+    \end{minted}
+\end{latin}
+
+\begin{note}
+    پس از اجرای این دستور برای اوّلین بار، گیت مسیر این شاخه را به خاطر می‌سپارد و برای ارسال ثبت‌های بعدی در همین شاخه،
+    نیازی به وارد کردن نام شاخه نیست و تنها نوشتن دستور زیر کفایت می‌کند:
+    \begin{latin}
+        \begin{minted}{console}
+git push
+        \end{minted}
+    \end{latin}
+\end{note}
+
+
+
+\subsection{دریافت تغییرات از سرور}
+منظور از دریافت\LTRfootnote{Pull}
+کردن تغییرات، دانلود کردن تغییرات و ثبت‌ها از مخزن گیت‌هاب است.
+به عبارت دیگر، زمانی که کدهای روی سرور به‌روزتر از کدهای روی سیستم شما باشند
+(مثلاً هم‌تیمی شما تغییراتی را ارسال کرده باشد)،
+با این کار پروژه محلی خود را با آخرین وضعیت سرور همگام‌سازی می‌کنید.
+
+برای دریافت این تغییرات، وارد پوشه پروژه شده و از دستور زیر استفاده کنید:
+\begin{latin}
+    \begin{minted}{console}
+git pull
+    \end{minted}
+\end{latin}
+
+\subsection{دریافت یک پروژه از اینترنت}
+دستور
+\lr{Clone}
+برای کپی کردن کامل یک مخزن از گیت‌هاب بر روی کامپیوتر شخصی استفاده می‌شود. با اجرای این دستور، گیت یک پوشه جدید با نام مخزن می‌سازد و تمام فایل‌ها، تاریخچه ثبت‌ها و شاخه‌ها را درون آن دانلود می‌کند.
+
+برای
+\lr{Clone}
+کردن یک مخزن، کافی است وارد پوشه دلخواه خود در ترمینال شوید و از دستور زیر استفاده کنید:
+\begin{latin}
+    \begin{minted}{console}
+git clone <Repository_SSH_URL>
+    \end{minted}
+\end{latin}
+\textbf{نکته:}
+از آنجایی که در مراحل قبل کلید
+\lr{SSH}
+را تنظیم کردیم، حتماً هنگام کپی کردن لینک مخزن از سایت گیت‌هاب، بخش
+\lr{SSH}
+(لینکی که با
+\lr{git@github.com}
+شروع می‌شود)
+را انتخاب کنید.
+
+\section{کار تیمی در گیت‌هاب}
+زمانی که قصد دارید با یک یا چند نفر از هم‌تیمی‌های خود روی یک پروژه مشترک کار کنید، ساده‌ترین و رایج‌ترین روش، اضافه کردن آن‌ها به عنوان همکار\LTRfootnote{Collaborator}
+در مخزن گیت‌هاب است. در این روش، تمام اعضای تیم دسترسی مستقیم برای
+\lr{Pull}
+و
+\lr{Push}
+کدها را خواهند داشت.
+
+\subsection*{مراحل ایجاد دسترسی تیمی:}
+\begin{enumerate}
+    \item \textbf{ساخت و راه‌اندازی مخزن:}
+    ابتدا یک نفر به عنوان سازنده پروژه، مخزن را در اکانت گیت‌هاب خود ایجاد کرده و کدهای اولیه را در آن
+    \lr{Push}
+    می‌کند.
+    \item \textbf{ارسال دعوت‌نامه به هم‌تیمی‌ها:}
+    سازنده پروژه در سایت گیت‌هاب وارد صفحه مخزن شده و به
+    \lr{Settings}
+    می‌رود. سپس از منوی کناری، بخش
+    \lr{Collaborators}
+    را انتخاب کرده و با کلیک روی دکمه \\
+    \lr{Add people}،
+    نام کاربری\LTRfootnote{Username}
+    یا ایمیل هم‌تیمی‌های خود را جستجو و اضافه می‌کند.
+    \item \textbf{پذیرش دعوت و
+    \lr{Clone}
+    کردن:}
+    هم‌تیمی‌ها یک ایمیل دعوت از گیت‌هاب دریافت می‌کنند. پس از کلیک روی لینک تایید در ایمیل، آن‌ها به پروژه اضافه می‌شوند. حالا هر هم‌تیمی باید لینک
+    \lr{SSH}
+    مخزن را کپی کرده و در سیستم خود دستور زیر را اجرا کند تا پروژه دانلود شود:
+\begin{latin}
+    \begin{minted}{console}
+git clone <Repository_SSH_URL>
+    \end{minted}
+\end{latin}
+    \item \textbf{چرخه کار:}
+    از این پس، هر یک از اعضای تیم برای جلوگیری از تداخل کدها، باید چرخه زیر را رعایت کنند:
+    \begin{itemize}
+        \item در ابتدا:
+        \lr{\mintinline{text}|git pull|}
+        (برای دریافت آخرین کدهای نوشته شده توسط دیگران)
+        \item انجام تغییرات و ثبت آن‌ها:
+        \lr{\mintinline{text}|git add|} و \lr{\mintinline{text}|git commit|}
+        \item در انتها:
+        \lr{\mintinline{text}|git push|}
+        (برای ارسال تغییرات جدید به سرور)
+    \end{itemize}
+\end{enumerate}
+
+\section{نادیده گرفتن فایل‌های اضافی (\lr{\texttt{.gitignore}})}
+در هر پروژه برنامه‌نویسی، ابزارها و سیستم‌عامل‌ها یک‌سری فایل موقت و سنگین تولید می‌کنند
+(مثل پوشه
+\lr{\texttt{node\_modules}}
+در جاوا اسکریپت، فایل‌های کامپایل‌شده
+\lr{\texttt{.exe}}
+یا فایل‌های کش).
+قرار دادن این فایل‌ها در گیت باعث کندی، افزایش حجم مخزن و ایجاد تداخل در کار تیمی می‌شود.
+
+قانون طلایی گیت این است:
+\textbf{ما تنها سورس‌کدهایی که خودمان نوشته‌ایم را در گیت ذخیره می‌کنیم.}
+
+\subsection{فایل \lr{\texttt{.gitignore}} چگونه ساخته می‌شود؟}
+این فایل تنها یک فایل متنی ساده است. تنها نکته مهم اسم آن است: نام این فایل دقیقاً
+\lr{\texttt{.gitignore}}
+است
+(یعنی هیچ کلمه‌ای قبل از نقطه وجود ندارد و پسوند هم ندارد). 
+
+برای ایجاد آن سه راه ساده دارید:
+\begin{enumerate}
+    \item \textbf{ساخت دستی:}
+    در ویرایشگر متنی خود در پوشه اصلی پروژه، یک فایل جدید بسازید و نام آن را
+    \lr{\texttt{.gitignore}}
+    بگذارید.
+
+    \item \textbf{از طریق گیت‌هاب:}
+    وقتی در سایت گیت‌هاب در حال ساخت یک مخزن جدید\LTRfootnote{New Repository}
+    هستید، گزینه‌ای به نام
+    \lr{Add .gitignore}
+    وجود دارد. با انتخاب زبان پروژه‌تان، گیت‌هاب خودش این فایل را با تنظیمات استاندارد می‌سازد.
+    \item \textbf{استفاده از ابزارهای آنلاین:}
+    می‌توانید وارد سایت‌هایی مثل
+    \href{https://www.toptal.com/developers/gitignore/}{toptal}
+    شوید، نام زبان برنامه‌نویسی یا محیط کار خود را وارد کنید و متنی که به شما می‌دهد را درون فایل خود کپی کنید.
+\end{enumerate}
+
+\subsection*{نمونه محتویات فایل \lr{\texttt{.gitignore}}}
+کافیست نام فایل‌ها، پوشه‌ها یا پسوندهایی که می‌خواهید گیت نادیده بگیرد را در این فایل بنویسید
+(استفاده از ستاره به معنای «هر فایلی با این پسوند» است):
+\begin{latin}
+    \begin{minted}[escapeinside=||]{text}
+# |\rl{نادیده گرفتن یک پوشه خاص (مثل پکیج‌ها)}|
+node_modules/
+
+# |\rl{نادیده گرفتن تمام فایل‌ها با یک پسوند خاص (مثل لاگ‌ها یا کش)}|
+*.log
+*.pyc
+*.exe
+
+# |\rl{نادیده گرفتن فایل‌های سیستمی ویندوز و مک}|
+.DS_Store
+Thumbs.db
+    \end{minted}
+\end{latin}
+پس از ذخیره این فایل، اگر دستور
+\lr{\mintinline{text}|git status|}
+را اجرا کنید، می‌بینید که گیت دیگر این فایل‌های زباله را نمی‌بیند و دستور
+\lr{\mintinline{text}|git add .|}
+کاملاً ایمن خواهد بود.
+
+\begin{note}
+    آیا خودِ
+    \lr{\texttt{.gitignore}}
+    هم باید ثبت شود؟ بله، فایل
+    \lr{\texttt{.gitignore}}
+    حاوی «قوانین تمیزیِ پروژه» است و این قوانین باید بین تمام اعضای تیم مشترک باشد. اگر این فایل را ثبت نکنید،
+    هم‌تیمی‌های شما آن را دریافت نکرده و ممکن است به اشتباه فایل‌های زباله سیستم خودشان را روی سرور آپلود کنند. 
+\end{note}
+
+\section{فایل \lr{\texttt{README.md}}}
+
+فایل
+\lr{\texttt{README}}
+مهم‌ترین فایل مستندسازی در هر پروژه است و حکم ویترین مخزن شما را در گیت‌هاب دارد. زمانی که شخصی وارد صفحه پروژه شما می‌شود، اوّلین چیزی که گیت‌هاب به صورت خودکار و در ابعاد بزرگ نمایش می‌دهد، محتویات همین فایل است.
+
+\subsection{چرا به فایل \lr{\texttt{README}} نیاز داریم؟}
+بدون این فایل، پروژه شما تنها یک پوشه حاوی کدهای نامفهوم است. یک فایل
+\lr{\texttt{README}}
+استاندارد باید به این سه سوال اساسی پاسخ دهد:
+\begin{enumerate}
+    \item \textbf{این پروژه چیست؟}
+    (توضیح مختصری از هدف پروژه و مشکلی که حل می‌کند).
+    \item \textbf{چگونه نصب یا اجرا می‌شود؟}
+    (پیش‌نیازها و دستورات لازم برای اجرای کدها روی سیستم کاربر).
+    \item \textbf{چگونه باید از آن استفاده کرد؟}
+    (ارائه چند مثال ساده یا تصویر از خروجی پروژه).
+\end{enumerate}
+
+\subsection[فرمت مارک‌داون]{فرمت مارک‌داون\LTRfootnote{Markdown}}
+
+معمولاً این فایل را با نام
+\lr{\texttt{README.md}}
+در ریشه پروژه می‌سازند. پسوند
+\lr{\texttt{.md}}
+مخفف
+\lr{Markdown}
+است؛ یک زبان نشانه‌گذاری بسیار سبک و خوانا است. گیت‌هاب کدهای مارک‌داون را به زیبایی رندر کرده و تیترها، لیست‌ها، لینک‌ها، جداول و تصاویر را به صورت گرافیکی نمایش می‌دهد.
+
+\subsection{چند دستور پرکاربرد در مارک‌داون}
+پرکاربردترین دستورات این زبان به همراه کاربردشان به صورت زیر است:
+\begin{latin}
+    \begin{minted}[escapeinside=||]{markdown}
+# Heading 1 |\rl{(عنوان اصلی و بزرگ)}|
+## Heading 2 |\rl{(عنوان فرعی)}|
+### Heading 3 |\rl{(عنوان کوچک‌تر)}|
+
+**Bold Text** |\rl{(متن ضخیم یا بولد)}|
+*Italic Text* |\rl{(متن کج یا ایتالیک)}|
+
+- Item 1 |\rl{(لیست نقطه‌ای)}|
+- Item 2
+
+1. First item |\rl{(لیست شماره‌دار)}|
+2. Second item
+
+*** |\rl{(خط افقی جداکننده)}|
+
+> Blockquote |\rl{(نقل‌قول)}|
+
+[Click Here](https://github.com) |\rl{(ساخت لینک قابل کلیک)}|
+
+`git status` |\rl{(کد درون‌خطی - برای کلمات خاص یا دستورات)}|
+
+```python
+# |\rl{بلوک کد چند خطی (با پشتیبانی از رنگ‌بندی زبان‌ها)}|
+def hello():
+    print("Hello GitHub!")
+```
+
+$$E = mc^2$$ |\rl{(رندر فرمول‌های ریاضی لاتک به صورت بلوکی)}|
+    \end{minted}
+\end{latin}
+توجه داشته باشید که در مارک‌داون، برای آن‌که در یک پاراگراف به خط جدید برویم، باید در انتهای خط قبلی بک‌اسلش
+(\textbackslash)
+بزنیم. اگر بخواهیم یک پاراگراف جدید ایجاد کنیم، کافی است یک خط خالی
+(\lr{Enter}
+زدن دو بار متوالی)
+بین دو متن بگذاریم.
+
+\begin{note}
+    در گیت‌هاب، زمانی که وارد مخزن خود می‌شوید، یک بخش به نام
+    \lr{Preview}
+    وجود دارد که به شما اجازه می‌دهد قبل از ثبت کردن،
+    خروجی گرافیکی و رندر شده‌ی کدهای مارک‌داون خود را همان‌طور که دیگران می‌بینند، ببینید.
+\end{note}
+
+\end{document}
